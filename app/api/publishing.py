@@ -119,6 +119,12 @@ class PublishIn(BaseModel):
     fb_options: dict[str, Any] = PydanticField(default_factory=dict)    # Facebook 发布扩展参数(target_type/page_id/group_url/privacy/first_comment 等)
     yt_options: dict[str, Any] = PydanticField(default_factory=dict)    # YouTube Studio 发布扩展参数(channel_name/post_kind/visibility/made_for_kids/tags/playlists/thumbnail_path/premiere/first_comment 等)
     channels_options: dict[str, Any] = PydanticField(default_factory=dict)  # 视频号发布扩展参数(合集/剧集/小程序/公众号链接/活动/原创/视频标注等)
+    content_project_id: int | None = None  # T11 图文内容项目
+    content_variant_id: int | None = None  # T11 平台变体
+    content_version_hash: str = ""         # T11 锁定审核版本哈希
+    body_format: str = "plain"             # plain | markdown | html | rich_text
+    delivery_mode: str = ""                # creatorhub_auto_publish | creatorhub_draft | manual_handoff
+    content_options: dict[str, Any] = PydanticField(default_factory=dict)  # T11 图文工作台附加参数
     scheduled_at: str | None = None       # ISO 带偏移；无偏移按账号时区，空=尽快发
 
 
@@ -145,6 +151,12 @@ class PublishUpdate(BaseModel):
     fb_options: dict[str, Any] | None = None
     yt_options: dict[str, Any] | None = None
     channels_options: dict[str, Any] | None = None
+    content_project_id: int | None = None
+    content_variant_id: int | None = None
+    content_version_hash: str | None = None
+    body_format: str | None = None
+    delivery_mode: str | None = None
+    content_options: dict[str, Any] | None = None
     scheduled_at: str | None = None
 
 
@@ -252,6 +264,10 @@ def _publish_dict(t: PublishTask) -> dict:
         raw_channels_opts = json.loads(getattr(t, "channels_options_json", "{}") or "{}")
     except Exception:
         raw_channels_opts = {}
+    try:
+        content_opts = json.loads(getattr(t, "content_options_json", "{}") or "{}")
+    except Exception:
+        content_opts = {}
     channels_opts = (
         normalize_channels_options(raw_channels_opts)
         if t.platform == "shipinhao"
@@ -286,6 +302,12 @@ def _publish_dict(t: PublishTask) -> dict:
         "fb_options": fb_opts if isinstance(fb_opts, dict) else {},
         "yt_options": yt_opts if isinstance(yt_opts, dict) else {},
         "channels_options": channels_opts if isinstance(channels_opts, dict) else {},
+        "content_project_id": getattr(t, "content_project_id", None),
+        "content_variant_id": getattr(t, "content_variant_id", None),
+        "content_version_hash": getattr(t, "content_version_hash", "") or "",
+        "body_format": getattr(t, "body_format", "plain") or "plain",
+        "delivery_mode": getattr(t, "delivery_mode", "") or "",
+        "content_options": content_opts if isinstance(content_opts, dict) else {},
         "error": t.error, "live_stage": app_runtime.engine.get_publish_stage(t.id) if (app_runtime.engine and hasattr(app_runtime.engine, "get_publish_stage")) else "",
         "media_count": len(json.loads(t.media_json or "[]")),
         "source_platform": t.source_platform, "source_content_id": t.source_content_id,
@@ -520,6 +542,12 @@ def prepare_publish(acc: DouyinAccount | None, body: PublishIn, *, now: datetime
         fb_options_json=json.dumps(fb_opts, ensure_ascii=False),
         yt_options_json=json.dumps(yt_opts, ensure_ascii=False),
         channels_options_json=json.dumps(channels_opts, ensure_ascii=False),
+        content_project_id=body.content_project_id,
+        content_variant_id=body.content_variant_id,
+        content_version_hash=body.content_version_hash or "",
+        body_format=body.body_format or "plain",
+        delivery_mode=body.delivery_mode or "",
+        content_options_json=json.dumps(body.content_options or {}, ensure_ascii=False),
         media_json=json.dumps(paths), scheduled_at=when, scheduled_at_is_utc=True,
     )
 
@@ -566,6 +594,7 @@ _PUBLISH_JSON_FIELDS = {
     "fb_options": "fb_options_json",
     "yt_options": "yt_options_json",
     "channels_options": "channels_options_json",
+    "content_options": "content_options_json",
 }
 
 

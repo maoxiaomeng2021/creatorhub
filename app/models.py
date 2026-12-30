@@ -1,12 +1,17 @@
 """SQLModel 持久化数据模型定义。"""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 import json
 from typing import Optional
 
-from sqlalchemy import Index
+from sqlalchemy import Column, Index, Text, UniqueConstraint
 from sqlmodel import Field, SQLModel
+
+
+def _content_now() -> datetime:
+    """Naive UTC, matching the rest of CreatorHub's persisted timestamps."""
+    return datetime.utcnow()
 
 
 class AgentRun(SQLModel, table=True):
@@ -462,6 +467,13 @@ class PublishTask(SQLModel, table=True):
     fb_options_json: str = "{}"                        # Facebook发布扩展参数(target_type=profile|page|group|story, page_id, group_url, privacy, first_comment等)
     yt_options_json: str = "{}"                        # YouTube发布扩展参数(post_kind=video|shorts, channel_name, visibility, made_for_kids, tags, playlists, thumbnail_path, premiere, first_comment等)
     channels_options_json: str = "{}"                  # 视频号发布扩展参数(collection_name/link_type/link_target/link_miniapp_name/mount_strict/fallback_draft_on_mount_fail/activity_name/declare_original/mark_tag)
+    # T11 图文内容工作台来源（全部可选，旧发布任务序列化保持原样）
+    content_project_id: Optional[int] = Field(default=None, index=True)
+    content_variant_id: Optional[int] = Field(default=None, index=True)
+    content_version_hash: str = Field(default="", index=True)
+    body_format: str = "plain"                        # markdown | html | rich_text | plain
+    delivery_mode: str = ""                           # creatorhub_auto_publish | creatorhub_draft | manual_handoff
+    content_options_json: str = "{}"                  # 图文工作台附加参数（平台规格 / 版本元数据）
     scheduled_at: Optional[datetime] = None            # UTC；空=尽快发
     scheduled_at_is_utc: bool = True  # 存量无时区预约需要人工确认，不自动猜时区
     status: str = "pending"        # draft | pending | publishing | uncertain | done | failed | canceled
@@ -1424,6 +1436,287 @@ class FeedDiscovery(SQLModel, table=True):
     position: int = 0                                          # 本次推荐流中的顺序位次(1-based)
     metrics_snapshot_json: str = "{}"                          # 发现当时的互动数据快照 JSON
     discovered_at: datetime = Field(default_factory=datetime.utcnow, index=True)
+
+
+
+# ─────────────────── 图文内容工作台（TAS-258 · 自独立版迁入） ───────────────────
+# 表名与独立版 Content Studio 保持一致，便于后续 T09/T11 数据迁移与契约复用。
+
+class ContentProject(SQLModel, table=True):
+    """A content project: the top-level unit managed by the Content Studio."""
+
+    __tablename__ = "content_project"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    title: str = Field(default="", index=True)
+    description: str = Field(default="")
+    format: str = Field(default="article")
+    status: str = Field(default="draft", index=True)
+    profile_name: str = Field(default="")
+    group_name: str = Field(default="", index=True)
+    goal: str = Field(default="")
+    audience: str = Field(default="")
+    audience_tags_json: str = Field(default="[]", sa_column=Column(Text, nullable=False, default="[]"))
+    platforms_json: str = Field(default="[]", sa_column=Column(Text, nullable=False, default="[]"))
+    completion: int = Field(default=0)
+    quality_gate: str = Field(default="not_run")
+    version: int = Field(default=1)
+    cover: str = Field(default="")
+    planned_date: Optional[date] = Field(default=None)
+    published_at: Optional[datetime] = Field(default=None)
+    is_seed: bool = Field(default=False)
+    created_at: datetime = Field(default_factory=_content_now, index=True)
+    updated_at: datetime = Field(default_factory=_content_now, index=True)
+
+
+class ContentActivity(SQLModel, table=True):
+    """Append-only activity entry; project_id is intentionally not a FK."""
+
+    __tablename__ = "content_activity"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    project_id: Optional[int] = Field(default=None, index=True)
+    project_title: str = Field(default="")
+    action: str = Field(default="")
+    detail: str = Field(default="")
+    kind: str = Field(default="update")
+    badge: str = Field(default="")
+    tone: str = Field(default="plain")
+    created_at: datetime = Field(default_factory=_content_now, index=True)
+
+
+class ContentProfile(SQLModel, table=True):
+    """Reusable six-dimensional persona profile migrated from the standalone studio."""
+
+    __tablename__ = "content_profile"
+
+    id: str = Field(primary_key=True, max_length=64)
+    name: str = Field(default="", index=True)
+    group_name: str = Field(default="默认人设组", index=True)
+    role: str = Field(default="")
+    avatar_text: str = Field(default="")
+    identity_positioning: str = Field(default="", sa_column=Column(Text, nullable=False, default=""))
+    target_audience: str = Field(default="", sa_column=Column(Text, nullable=False, default=""))
+    voice: str = Field(default="", sa_column=Column(Text, nullable=False, default=""))
+    visual_style: str = Field(default="", sa_column=Column(Text, nullable=False, default=""))
+    content_redlines: str = Field(default="", sa_column=Column(Text, nullable=False, default=""))
+    platform_preferences_json: str = Field(default="[]", sa_column=Column("platform_preferences", Text, nullable=False, default="[]"))
+    palette_json: str = Field(default="[]", sa_column=Column("palette", Text, nullable=False, default="[]"))
+    source: str = Field(default="manual")
+    source_ref: Optional[str] = Field(default=None)
+    is_default: bool = Field(default=False)
+    created_at: datetime = Field(default_factory=_content_now)
+    updated_at: datetime = Field(default_factory=_content_now)
+
+
+class ContentBrief(SQLModel, table=True):
+    """One structured brief per project; list fields are JSON text columns."""
+
+    __tablename__ = "content_brief"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    project_id: int = Field(index=True, unique=True)
+    profile_id: Optional[str] = Field(default=None, max_length=64)
+    persona_group: str = Field(default="")
+    persona_name: str = Field(default="")
+    target_audience: str = Field(default="", sa_column=Column(Text, nullable=False, default=""))
+    content_pillars_json: str = Field(default="[]", sa_column=Column(Text, nullable=False, default="[]"))
+    article_goal: str = Field(default="", sa_column=Column(Text, nullable=False, default=""))
+    core_argument: str = Field(default="", sa_column=Column(Text, nullable=False, default=""))
+    key_points_json: str = Field(default="[]", sa_column=Column(Text, nullable=False, default="[]"))
+    evidence_json: str = Field(default="[]", sa_column=Column(Text, nullable=False, default="[]"))
+    cta: str = Field(default="", sa_column=Column(Text, nullable=False, default=""))
+    tone: str = Field(default="", sa_column=Column(Text, nullable=False, default=""))
+    constraints_json: str = Field(default="[]", sa_column=Column(Text, nullable=False, default="[]"))
+    updated_at: datetime = Field(default_factory=_content_now)
+
+
+class ContentOutlineItem(SQLModel, table=True):
+    """Ordered section in the article skeleton."""
+
+    __tablename__ = "content_outline_item"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    project_id: int = Field(index=True)
+    order_index: int = Field(default=0)
+    section: str = Field(default="")
+    title: str = Field(default="")
+    note: str = Field(default="")
+    created_at: datetime = Field(default_factory=_content_now)
+    updated_at: datetime = Field(default_factory=_content_now)
+
+
+class ContentMaterial(SQLModel, table=True):
+    """Collected material attached to the workbench."""
+
+    __tablename__ = "content_material"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    project_id: int = Field(index=True)
+    title: str = Field(default="")
+    source: str = Field(default="media-hub")
+    source_url: str = Field(default="")
+    excerpt: str = Field(default="", sa_column=Column(Text, nullable=False, default=""))
+    thumbnail: str = Field(default="")
+    kind: str = Field(default="collected")
+    media_ref: str = Field(default="")
+    is_mock: bool = Field(default=False)
+    created_at: datetime = Field(default_factory=_content_now)
+    updated_at: datetime = Field(default_factory=_content_now)
+
+
+class ContentDraft(SQLModel, table=True):
+    """The editable master draft (母稿) before platform variants exist."""
+
+    __tablename__ = "content_draft"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    project_id: int = Field(index=True, unique=True)
+    title: str = Field(default="")
+    tags_json: str = Field(default="[]", sa_column=Column(Text, nullable=False, default="[]"))
+    body_markdown: str = Field(default="", sa_column=Column(Text, nullable=False, default=""))
+    visual_anchor: str = Field(default="", sa_column=Column(Text, nullable=False, default=""))
+    current_version_no: int = Field(default=1)
+    last_autosaved_at: datetime = Field(default_factory=_content_now)
+    updated_at: datetime = Field(default_factory=_content_now)
+    created_at: datetime = Field(default_factory=_content_now)
+
+
+class ContentDraftVersion(SQLModel, table=True):
+    """Immutable snapshot of the master draft."""
+
+    __tablename__ = "content_draft_version"
+    __table_args__ = (UniqueConstraint("project_id", "version_no", name="uq_draft_project_version"),)
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    project_id: int = Field(index=True)
+    version_no: int = Field(default=1)
+    title: str = Field(default="")
+    tags_json: str = Field(default="[]", sa_column=Column(Text, nullable=False, default="[]"))
+    body_markdown: str = Field(default="", sa_column=Column(Text, nullable=False, default=""))
+    visual_anchor: str = Field(default="", sa_column=Column(Text, nullable=False, default=""))
+    note: str = Field(default="")
+    char_count: int = Field(default=0)
+    created_at: datetime = Field(default_factory=_content_now)
+
+
+class ContentVariant(SQLModel, table=True):
+    """A per-platform editable variant derived from the master draft."""
+
+    __tablename__ = "content_variant"
+    __table_args__ = (UniqueConstraint("project_id", "platform", name="uq_variant_project_platform"),)
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    project_id: int = Field(index=True)
+    platform: str = Field(index=True, max_length=32)
+    content_type: str = Field(default="article", max_length=32)
+    title: str = Field(default="", sa_column=Column(Text, nullable=False, default=""))
+    body_markdown: str = Field(default="", sa_column=Column(Text, nullable=False, default=""))
+    tags_json: str = Field(default="[]", sa_column=Column(Text, nullable=False, default="[]"))
+    media_refs_json: str = Field(default="[]", sa_column=Column(Text, nullable=False, default="[]"))
+    options_json: str = Field(default="{}", sa_column=Column(Text, nullable=False, default="{}"))
+    platform_check_json: str = Field(default="{}", sa_column=Column(Text, nullable=False, default="{}"))
+    version_hash: str = Field(default="", max_length=80)
+    status: str = Field(default="draft", max_length=20, index=True)
+    source_draft_version: int = Field(default=0)
+    created_at: datetime = Field(default_factory=_content_now)
+    updated_at: datetime = Field(default_factory=_content_now)
+
+
+class ContentAsset(SQLModel, table=True):
+    """Visual asset generated or registered for a content project."""
+
+    __tablename__ = "content_asset"
+    __table_args__ = (UniqueConstraint("project_id", "kind", "variant", "version", name="uq_asset_project_kind_variant_version"),)
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    project_id: int = Field(index=True)
+    variant_id: Optional[int] = Field(default=None, index=True)
+    kind: str = Field(default="cover", index=True)
+    variant: str = Field(default="")
+    title: str = Field(default="")
+    style_id: str = Field(default="editorial-paper")
+    path: str = Field(default="")
+    ref: str = Field(default="")
+    mime: str = Field(default="image/png")
+    width: int = Field(default=0)
+    height: int = Field(default=0)
+    meta_json: str = Field(default="{}", sa_column=Column(Text, nullable=False, default="{}"))
+    audit_json: str = Field(default="{}", sa_column=Column(Text, nullable=False, default="{}"))
+    audit_status: str = Field(default="NOT_RUN")
+    version: int = Field(default=1)
+    selected: bool = Field(default=False)
+    source: str = Field(default="generated")
+    created_at: datetime = Field(default_factory=_content_now, index=True)
+    updated_at: datetime = Field(default_factory=_content_now)
+
+
+class ContentQualityRun(SQLModel, table=True):
+    """Persisted quality-gate report bound to a content version hash."""
+
+    __tablename__ = "content_quality_run"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    project_id: int = Field(index=True)
+    platform: str = Field(index=True)
+    content_source: str = Field(default="variant")
+    version_hash: str = Field(default="", index=True)
+    saved_version_hash: Optional[str] = Field(default=None)
+    overall: str = Field(default="ok")
+    persona_score: Optional[int] = Field(default=None)
+    counts_json: str = Field(default="{}", sa_column=Column(Text, nullable=False, default="{}"))
+    result_json: str = Field(default="{}", sa_column=Column(Text, nullable=False, default="{}"))
+    provider: str = Field(default="local")
+    llm_used: bool = Field(default=False)
+    llm_model: str = Field(default="")
+    profile_id: Optional[str] = Field(default=None)
+    note: str = Field(default="")
+    created_at: datetime = Field(default_factory=_content_now, index=True)
+
+
+class ContentDistributionPlan(SQLModel, table=True):
+    """Per-platform distribution target bound to a locked content version."""
+
+    __tablename__ = "distribution_plan"
+    __table_args__ = (UniqueConstraint("project_id", "platform", name="uq_distribution_project_platform"),)
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    project_id: int = Field(index=True)
+    variant_id: Optional[int] = Field(default=None, index=True)
+    platform: str = Field(index=True)
+    channel: str = Field(default="manual_handoff")
+    mode: str = Field(default="manual", index=True)
+    account_hint: str = Field(default="")
+    scheduled_at: Optional[datetime] = Field(default=None, index=True)
+    status: str = Field(default="planned", index=True)
+    external_url: str = Field(default="")
+    version_hash: str = Field(default="", index=True)
+    version_no: int = Field(default=0)
+    created_at: datetime = Field(default_factory=_content_now, index=True)
+    updated_at: datetime = Field(default_factory=_content_now)
+
+
+class ContentReview(SQLModel, table=True):
+    """Human review snapshot bound to one exact content version hash."""
+
+    __tablename__ = "content_review"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    project_id: int = Field(index=True)
+    version_no: int = Field(default=1, index=True)
+    version_hash: str = Field(default="", index=True)
+    checklist_json: str = Field(default="[]", sa_column=Column(Text, nullable=False, default="[]"))
+    gate_json: str = Field(default="{}", sa_column=Column(Text, nullable=False, default="{}"))
+    snapshot_json: str = Field(default="{}", sa_column=Column(Text, nullable=False, default="{}"))
+    approved_by: str = Field(default="")
+    approved_at: Optional[datetime] = Field(default=None)
+    status: str = Field(default="pending", index=True)
+    note: str = Field(default="")
+    previous_project_status: str = Field(default="")
+    invalidated_at: Optional[datetime] = Field(default=None)
+    invalidated_reason: str = Field(default="")
+    created_at: datetime = Field(default_factory=_content_now, index=True)
+    updated_at: datetime = Field(default_factory=_content_now)
 
 
 # 语义化多平台账号模型别名（底层物理表名保留 douyinaccount 以兼容存量 SQLite 数据库）

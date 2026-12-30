@@ -1,0 +1,1177 @@
+{
+  "version": "2026.12.29",
+  "source_document": "platform-matrix.md",
+  "updated_at": "2026-12-29T00:00:00Z",
+  "content_types": [
+    {
+      "id": "article",
+      "name": "文章 / 长文",
+      "short_name": "文章",
+      "workbench_produces": true,
+      "description": "长文/文章，可含内嵌图片、封面、目录、小标题"
+    },
+    {
+      "id": "image_text",
+      "name": "图文 / 图集 / 笔记",
+      "short_name": "图文",
+      "workbench_produces": true,
+      "description": "标题 + 短正文 + 多图，如小红书笔记、抖音图文、B 站动态"
+    },
+    {
+      "id": "short_post",
+      "name": "短帖 / 纯文本",
+      "short_name": "短帖",
+      "workbench_produces": true,
+      "description": "短帖/纯文本/线程，如 X 推文、Facebook 长帖"
+    },
+    {
+      "id": "thread",
+      "name": "多段串联短帖",
+      "short_name": "Thread",
+      "workbench_produces": true,
+      "description": "多段串联短帖，如 X Thread"
+    },
+    {
+      "id": "video",
+      "name": "视频 / 短视频 / Shorts / Reels",
+      "short_name": "视频",
+      "workbench_produces": false,
+      "description": "不制作成片；只可产出脚本/分镜并交接给 CreatorHub"
+    }
+  ],
+  "collection_placeholder": {
+    "id": "collection",
+    "name": "合集 / 期刊",
+    "status": "planned",
+    "enabled": false,
+    "fields": [
+      "collection_id",
+      "collection_name",
+      "collection_order"
+    ],
+    "field_specs": {
+      "collection_id": {
+        "label": "合集 ID",
+        "type": "string",
+        "description": "后续接入 CreatorHub 合集时使用；第一版只预留。"
+      },
+      "collection_name": {
+        "label": "合集名称",
+        "type": "string",
+        "description": "已确认「期刊处理 = 合集」；第一版只预留。"
+      },
+      "collection_order": {
+        "label": "合集内序号 / 期号",
+        "type": "integer",
+        "description": "合集内排序或期号；第一版不接创建与收录。"
+      }
+    },
+    "note": "已确认「期刊处理 = 合集」；第一版只预留 collection_id / collection_name / collection_order，不接合集创建与收录。"
+  },
+  "platforms": [
+    {
+      "id": "xhs",
+      "name": "小红书",
+      "short_name": "小红书",
+      "dot_tone": "red",
+      "status": "active",
+      "image_text_eligible": true,
+      "content_types": [
+        "image_text",
+        "video"
+      ],
+      "workbench_role": "图文核心",
+      "distribution_mode": "creatorhub_auto_publish",
+      "supported_distribution_modes": [
+        "creatorhub_auto_publish",
+        "creatorhub_draft",
+        "manual_handoff"
+      ],
+      "creatorhub_auto_publish": true,
+      "creatorhub_draft": true,
+      "creatorhub_collect": true,
+      "creatorhub_monitor": true,
+      "creatorhub_risk_control": true,
+      "creatorhub_metrics": true,
+      "manual_handoff": true,
+      "account_requirement": "creator_login",
+      "aliases": [
+        "xiaohongshu",
+        "redbook",
+        "小红书"
+      ],
+      "constraint_summary": "标题 ≤20 · 1–18 图 · 3:4 封面",
+      "content_forms": {
+        "image_text": {
+          "title_limit": 20,
+          "title_required": true,
+          "body_limit": 1000,
+          "body_limit_kind": "characters",
+          "body_format": "markdown",
+          "media_min": 1,
+          "media_max": 18,
+          "media_required": true,
+          "media_ratio": [
+            "3:4"
+          ],
+          "cover_ratio": "3:4",
+          "cover_required": true,
+          "tags_max": 10,
+          "notes": [
+            "标题权重上限 20 字。",
+            "支持平台草稿箱。"
+          ]
+        },
+        "video": {
+          "title_limit": 20,
+          "title_required": true,
+          "body_limit": 1000,
+          "body_limit_kind": "characters",
+          "body_format": "plain",
+          "media_min": 1,
+          "media_max": 1,
+          "media_required": true,
+          "media_ratio": [
+            "9:16"
+          ],
+          "cover_ratio": "9:16",
+          "cover_required": true,
+          "notes": [
+            "视频仅交接 CreatorHub，不制作成片。"
+          ]
+        }
+      },
+      "notes": [
+        "Content Studio 图文核心；CreatorHub 已有发布适配。"
+      ]
+    },
+    {
+      "id": "wechat_oa",
+      "name": "微信公众号",
+      "short_name": "公众号",
+      "dot_tone": "green",
+      "status": "manual_only",
+      "image_text_eligible": true,
+      "content_types": [
+        "article"
+      ],
+      "workbench_role": "文章核心",
+      "distribution_mode": "manual_handoff",
+      "supported_distribution_modes": [
+        "manual_handoff",
+        "creatorhub_draft"
+      ],
+      "creatorhub_auto_publish": false,
+      "creatorhub_draft": false,
+      "creatorhub_collect": false,
+      "creatorhub_monitor": false,
+      "creatorhub_risk_control": false,
+      "creatorhub_metrics": false,
+      "manual_handoff": true,
+      "account_requirement": "platform_editor_login",
+      "aliases": [
+        "wechat",
+        "微信公众号",
+        "公众号",
+        "gzh"
+      ],
+      "constraint_summary": "标题约 64 · 2.35:1 封面 · HTML 排版",
+      "content_forms": {
+        "article": {
+          "title_limit": 64,
+          "title_required": true,
+          "body_limit": null,
+          "body_limit_kind": "characters",
+          "body_format": "html",
+          "media_min": 0,
+          "media_max": null,
+          "media_required": false,
+          "media_ratio": [],
+          "cover_ratio": "2.35:1",
+          "cover_required": true,
+          "tags_max": null,
+          "notes": [
+            "正文支持 Markdown / HTML 与内嵌图。",
+            "先人工交接 / ZIP；验收后接草稿适配器并默认只存草稿。"
+          ]
+        }
+      },
+      "notes": [
+        "Easel gzh-design 排版作为后续外置能力，不混入 CreatorHub 源码。"
+      ]
+    },
+    {
+      "id": "zhihu",
+      "name": "知乎",
+      "short_name": "知乎",
+      "dot_tone": "blue",
+      "status": "manual_only",
+      "image_text_eligible": true,
+      "content_types": [
+        "article"
+      ],
+      "workbench_role": "文章核心",
+      "distribution_mode": "manual_handoff",
+      "supported_distribution_modes": [
+        "manual_handoff"
+      ],
+      "creatorhub_auto_publish": false,
+      "creatorhub_draft": false,
+      "creatorhub_collect": false,
+      "creatorhub_monitor": false,
+      "creatorhub_risk_control": false,
+      "creatorhub_metrics": false,
+      "manual_handoff": true,
+      "account_requirement": "platform_editor_login",
+      "aliases": [
+        "知乎"
+      ],
+      "constraint_summary": "长文逻辑 · 话题/问题绑定 · 先给结论",
+      "content_forms": {
+        "article": {
+          "title_limit": null,
+          "title_required": true,
+          "body_limit": null,
+          "body_limit_kind": "characters",
+          "body_format": "markdown",
+          "media_min": 0,
+          "media_max": null,
+          "media_required": false,
+          "media_ratio": [],
+          "cover_ratio": null,
+          "cover_required": false,
+          "tags_max": null,
+          "notes": [
+            "正文 5000+ 字长文能力；强调结论先行和原生排版。",
+            "需要绑定话题或问题，先人工交接，后续接浏览器适配器。"
+          ]
+        }
+      },
+      "notes": [
+        "适合深度文章/回答，后续接浏览器适配器。"
+      ]
+    },
+    {
+      "id": "toutiao",
+      "name": "今日头条",
+      "short_name": "头条",
+      "dot_tone": "red",
+      "status": "manual_only",
+      "image_text_eligible": true,
+      "content_types": [
+        "article"
+      ],
+      "workbench_role": "文章核心",
+      "distribution_mode": "manual_handoff",
+      "supported_distribution_modes": [
+        "manual_handoff",
+        "creatorhub_draft"
+      ],
+      "creatorhub_auto_publish": false,
+      "creatorhub_draft": false,
+      "creatorhub_collect": false,
+      "creatorhub_monitor": false,
+      "creatorhub_risk_control": false,
+      "creatorhub_metrics": false,
+      "manual_handoff": true,
+      "account_requirement": "platform_editor_login",
+      "aliases": [
+        "头条",
+        "今日头条",
+        "toutiao"
+      ],
+      "constraint_summary": "标题 ≤30 · 正文 ≤10000 · 内嵌图 / 草稿优先",
+      "content_forms": {
+        "article": {
+          "title_limit": 30,
+          "title_required": true,
+          "body_limit": 10000,
+          "body_limit_kind": "characters",
+          "body_format": "markdown",
+          "media_min": 0,
+          "media_max": null,
+          "media_required": false,
+          "media_ratio": [],
+          "cover_ratio": null,
+          "cover_required": false,
+          "tags_max": null,
+          "notes": [
+            "正文内嵌图片需由平台上传 CDN。",
+            "先人工交接；后续优先做草稿适配器。"
+          ]
+        }
+      },
+      "notes": [
+        "后续优先接入草稿适配器，默认只存草稿。"
+      ]
+    },
+    {
+      "id": "douyin",
+      "name": "抖音",
+      "short_name": "抖音",
+      "dot_tone": "dark",
+      "status": "active",
+      "image_text_eligible": true,
+      "content_types": [
+        "image_text",
+        "video"
+      ],
+      "workbench_role": "图文核心 / 视频交接",
+      "distribution_mode": "creatorhub_auto_publish",
+      "supported_distribution_modes": [
+        "creatorhub_auto_publish",
+        "manual_handoff"
+      ],
+      "creatorhub_auto_publish": true,
+      "creatorhub_draft": false,
+      "creatorhub_collect": true,
+      "creatorhub_monitor": true,
+      "creatorhub_risk_control": true,
+      "creatorhub_metrics": true,
+      "manual_handoff": true,
+      "account_requirement": "creator_login",
+      "aliases": [
+        "抖音",
+        "douyin"
+      ],
+      "constraint_summary": "标题 ≤30 · 1–18 图",
+      "content_forms": {
+        "image_text": {
+          "title_limit": 30,
+          "title_required": true,
+          "body_limit": null,
+          "body_limit_kind": "characters",
+          "body_format": "plain",
+          "media_min": 1,
+          "media_max": 18,
+          "media_required": true,
+          "media_ratio": [],
+          "cover_ratio": null,
+          "cover_required": false,
+          "tags_max": null,
+          "notes": [
+            "支持 visibility / allow_save。"
+          ]
+        },
+        "video": {
+          "title_limit": 30,
+          "title_required": true,
+          "body_limit": null,
+          "body_limit_kind": "characters",
+          "body_format": "plain",
+          "media_min": 1,
+          "media_max": 1,
+          "media_required": true,
+          "media_ratio": [
+            "9:16"
+          ],
+          "cover_ratio": "9:16",
+          "cover_required": false,
+          "notes": [
+            "视频仅交接 CreatorHub，不制作成片。"
+          ]
+        }
+      },
+      "notes": [
+        "Content Studio 仅处理图文；视频走 CreatorHub 原有管线。"
+      ]
+    },
+    {
+      "id": "bilibili",
+      "name": "哔哩哔哩",
+      "short_name": "B站",
+      "dot_tone": "cyan",
+      "status": "active",
+      "image_text_eligible": true,
+      "content_types": [
+        "image_text",
+        "video"
+      ],
+      "workbench_role": "图文动态 / 视频交接",
+      "distribution_mode": "creatorhub_auto_publish",
+      "supported_distribution_modes": [
+        "creatorhub_auto_publish",
+        "manual_handoff"
+      ],
+      "creatorhub_auto_publish": true,
+      "creatorhub_draft": false,
+      "creatorhub_collect": true,
+      "creatorhub_monitor": true,
+      "creatorhub_risk_control": true,
+      "creatorhub_metrics": true,
+      "manual_handoff": true,
+      "account_requirement": "creator_login",
+      "aliases": [
+        "b站",
+        "bilibili",
+        "哔哩哔哩"
+      ],
+      "constraint_summary": "标题 ≤80 · 视频投稿 vs 图文动态",
+      "content_forms": {
+        "image_text": {
+          "title_limit": 80,
+          "title_required": true,
+          "body_limit": null,
+          "body_limit_kind": "characters",
+          "body_format": "markdown",
+          "media_min": 0,
+          "media_max": null,
+          "media_required": false,
+          "media_ratio": [],
+          "cover_ratio": null,
+          "cover_required": false,
+          "tags_max": null,
+          "notes": [
+            "视频投稿与图文动态是两条形态，不要混为一条。"
+          ]
+        },
+        "video": {
+          "title_limit": 80,
+          "title_required": true,
+          "body_limit": null,
+          "body_limit_kind": "characters",
+          "body_format": "plain",
+          "media_min": 1,
+          "media_max": 1,
+          "media_required": true,
+          "media_ratio": [
+            "16:9"
+          ],
+          "cover_ratio": "16:9",
+          "cover_required": true,
+          "notes": [
+            "视频仅交接 CreatorHub。"
+          ]
+        }
+      },
+      "notes": [
+        "CreatorHub 已有发布适配。"
+      ]
+    },
+    {
+      "id": "twitter",
+      "name": "X / Twitter",
+      "short_name": "X / Twitter",
+      "dot_tone": "dark",
+      "status": "active",
+      "image_text_eligible": true,
+      "content_types": [
+        "short_post",
+        "thread",
+        "image_text",
+        "video"
+      ],
+      "workbench_role": "短帖 / Thread",
+      "distribution_mode": "creatorhub_auto_publish",
+      "supported_distribution_modes": [
+        "creatorhub_auto_publish",
+        "manual_handoff"
+      ],
+      "creatorhub_auto_publish": true,
+      "creatorhub_draft": false,
+      "creatorhub_collect": true,
+      "creatorhub_monitor": true,
+      "creatorhub_risk_control": true,
+      "creatorhub_metrics": true,
+      "manual_handoff": true,
+      "account_requirement": "creator_login",
+      "aliases": [
+        "x",
+        "twitter",
+        "x / twitter"
+      ],
+      "constraint_summary": "280 权重 · 长推 4000 · 1–4 图",
+      "content_forms": {
+        "short_post": {
+          "title_limit": null,
+          "title_required": false,
+          "body_limit": 280,
+          "body_limit_kind": "weighted",
+          "body_format": "plain",
+          "media_min": 0,
+          "media_max": 4,
+          "media_required": false,
+          "media_ratio": [],
+          "cover_ratio": null,
+          "cover_required": false,
+          "tags_max": null,
+          "notes": [
+            "普通推文 280 权重；首评/回复权限。"
+          ]
+        },
+        "thread": {
+          "title_limit": null,
+          "title_required": false,
+          "body_limit": 4000,
+          "body_limit_kind": "weighted",
+          "body_format": "plain",
+          "media_min": 0,
+          "media_max": 4,
+          "media_required": false,
+          "media_ratio": [],
+          "cover_ratio": null,
+          "cover_required": false,
+          "tags_max": null,
+          "notes": [
+            "长推上限按 4000 权重记录；Thread 可分段。"
+          ]
+        },
+        "image_text": {
+          "title_limit": null,
+          "title_required": false,
+          "body_limit": 280,
+          "body_limit_kind": "weighted",
+          "body_format": "plain",
+          "media_min": 1,
+          "media_max": 4,
+          "media_required": true,
+          "media_ratio": [],
+          "cover_ratio": null,
+          "cover_required": false,
+          "tags_max": null,
+          "notes": [
+            "图文推最多 4 图。"
+          ]
+        },
+        "video": {
+          "media_min": 1,
+          "media_max": 1,
+          "media_required": true,
+          "media_ratio": [
+            "16:9",
+            "9:16"
+          ],
+          "cover_required": false,
+          "notes": [
+            "单视频或 GIF；仅交接 CreatorHub。"
+          ]
+        }
+      },
+      "notes": [
+        "支持短帖、Thread 与 1–4 图；长推权重 4000。"
+      ]
+    },
+    {
+      "id": "tiktok",
+      "name": "TikTok",
+      "short_name": "TikTok",
+      "dot_tone": "dark",
+      "status": "video_only",
+      "image_text_eligible": false,
+      "content_types": [
+        "video"
+      ],
+      "workbench_role": "不进入图文目标",
+      "distribution_mode": "creatorhub_auto_publish",
+      "supported_distribution_modes": [
+        "creatorhub_auto_publish"
+      ],
+      "creatorhub_auto_publish": true,
+      "creatorhub_draft": false,
+      "creatorhub_collect": true,
+      "creatorhub_monitor": true,
+      "creatorhub_risk_control": true,
+      "creatorhub_metrics": true,
+      "manual_handoff": true,
+      "account_requirement": "creator_login",
+      "aliases": [
+        "tiktok"
+      ],
+      "constraint_summary": "当前仅单视频 · allow_comment / duet / stitch",
+      "content_forms": {
+        "video": {
+          "title_limit": null,
+          "title_required": false,
+          "body_limit": null,
+          "body_limit_kind": "characters",
+          "body_format": "plain",
+          "media_min": 1,
+          "media_max": 1,
+          "media_required": true,
+          "media_ratio": [
+            "9:16"
+          ],
+          "cover_ratio": "9:16",
+          "cover_required": false,
+          "notes": [
+            "当前仅支持单视频；支持 allow_comment / duet / stitch。",
+            "Content Studio 不制作成片，可产出脚本/分镜交接。"
+          ]
+        }
+      },
+      "notes": [
+        "视频平台，图文不支持；不进入图文目标。"
+      ]
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "short_name": "YouTube",
+      "dot_tone": "red",
+      "status": "video_only",
+      "image_text_eligible": false,
+      "content_types": [
+        "video"
+      ],
+      "workbench_role": "不进入图文目标",
+      "distribution_mode": "creatorhub_auto_publish",
+      "supported_distribution_modes": [
+        "creatorhub_auto_publish"
+      ],
+      "creatorhub_auto_publish": true,
+      "creatorhub_draft": false,
+      "creatorhub_collect": true,
+      "creatorhub_monitor": true,
+      "creatorhub_risk_control": true,
+      "creatorhub_metrics": true,
+      "manual_handoff": true,
+      "account_requirement": "creator_login",
+      "aliases": [
+        "youtube",
+        "yt"
+      ],
+      "constraint_summary": "视频 / Shorts · 标题 ≤100",
+      "content_forms": {
+        "video": {
+          "title_limit": 100,
+          "title_required": true,
+          "body_limit": null,
+          "body_limit_kind": "characters",
+          "body_format": "plain",
+          "media_min": 1,
+          "media_max": 1,
+          "media_required": true,
+          "media_ratio": [
+            "16:9",
+            "9:16"
+          ],
+          "cover_ratio": "16:9",
+          "cover_required": false,
+          "notes": [
+            "视频 / Shorts；视频平台，图文不支持。"
+          ]
+        }
+      },
+      "notes": [
+        "视频平台，图文不支持；不进入图文目标。"
+      ]
+    },
+    {
+      "id": "rednote",
+      "name": "海外小红书",
+      "short_name": "海外小红书",
+      "dot_tone": "red",
+      "status": "active",
+      "image_text_eligible": true,
+      "content_types": [
+        "image_text",
+        "video"
+      ],
+      "workbench_role": "图文 / 笔记",
+      "distribution_mode": "creatorhub_auto_publish",
+      "supported_distribution_modes": [
+        "creatorhub_auto_publish",
+        "creatorhub_draft",
+        "manual_handoff"
+      ],
+      "creatorhub_auto_publish": true,
+      "creatorhub_draft": true,
+      "creatorhub_collect": true,
+      "creatorhub_monitor": true,
+      "creatorhub_risk_control": true,
+      "creatorhub_metrics": true,
+      "manual_handoff": true,
+      "account_requirement": "creator_login",
+      "aliases": [
+        "rednote",
+        "海外小红书",
+        "rednote xhs"
+      ],
+      "constraint_summary": "标题 ≤20 · 正文 900 UTF-16 · 1–18 图",
+      "content_forms": {
+        "image_text": {
+          "title_limit": 20,
+          "title_required": true,
+          "body_limit": 900,
+          "body_limit_kind": "utf16",
+          "body_format": "plain",
+          "media_min": 1,
+          "media_max": 18,
+          "media_required": true,
+          "media_ratio": [
+            "3:4"
+          ],
+          "cover_ratio": "3:4",
+          "cover_required": true,
+          "tags_max": 10,
+          "notes": [
+            "正文按 900 UTF-16 单元校验。",
+            "支持平台草稿。"
+          ]
+        },
+        "video": {
+          "title_limit": 20,
+          "title_required": true,
+          "body_limit": 900,
+          "body_limit_kind": "utf16",
+          "body_format": "plain",
+          "media_min": 1,
+          "media_max": 1,
+          "media_required": true,
+          "media_ratio": [
+            "9:16"
+          ],
+          "cover_ratio": "9:16",
+          "cover_required": false,
+          "tags_max": 10,
+          "notes": [
+            "视频仅交接 CreatorHub，不制作成片。"
+          ]
+        }
+      },
+      "notes": [
+        "CreatorHub 已有发布适配。"
+      ]
+    },
+    {
+      "id": "kuaishou",
+      "name": "快手",
+      "short_name": "快手",
+      "dot_tone": "red",
+      "status": "active",
+      "image_text_eligible": true,
+      "content_types": [
+        "image_text",
+        "video"
+      ],
+      "workbench_role": "图文 / 视频交接",
+      "distribution_mode": "creatorhub_auto_publish",
+      "supported_distribution_modes": [
+        "creatorhub_auto_publish",
+        "manual_handoff"
+      ],
+      "creatorhub_auto_publish": true,
+      "creatorhub_draft": false,
+      "creatorhub_collect": true,
+      "creatorhub_monitor": true,
+      "creatorhub_risk_control": true,
+      "creatorhub_metrics": true,
+      "manual_handoff": true,
+      "account_requirement": "creator_login",
+      "aliases": [
+        "kuaishou",
+        "快手"
+      ],
+      "constraint_summary": "标题 ≤20 · 1–18 图",
+      "content_forms": {
+        "image_text": {
+          "title_limit": 20,
+          "title_required": true,
+          "body_limit": null,
+          "body_limit_kind": "characters",
+          "body_format": "plain",
+          "media_min": 1,
+          "media_max": 18,
+          "media_required": true,
+          "media_ratio": [],
+          "cover_ratio": null,
+          "cover_required": false,
+          "tags_max": null,
+          "notes": [
+            "标题口径来自 CreatorHub 代码。"
+          ]
+        },
+        "video": {
+          "title_limit": 20,
+          "title_required": true,
+          "media_min": 1,
+          "media_max": 1,
+          "media_required": true,
+          "media_ratio": [
+            "9:16"
+          ],
+          "notes": [
+            "视频仅交接 CreatorHub。"
+          ]
+        }
+      },
+      "notes": [
+        "CreatorHub 已有发布适配。"
+      ]
+    },
+    {
+      "id": "shipinhao",
+      "name": "视频号",
+      "short_name": "视频号",
+      "dot_tone": "green",
+      "status": "active",
+      "image_text_eligible": true,
+      "content_types": [
+        "image_text",
+        "video"
+      ],
+      "workbench_role": "图文 / 视频交接",
+      "distribution_mode": "creatorhub_auto_publish",
+      "supported_distribution_modes": [
+        "creatorhub_auto_publish",
+        "manual_handoff"
+      ],
+      "creatorhub_auto_publish": true,
+      "creatorhub_draft": false,
+      "creatorhub_collect": true,
+      "creatorhub_monitor": true,
+      "creatorhub_risk_control": true,
+      "creatorhub_metrics": true,
+      "manual_handoff": true,
+      "account_requirement": "creator_login",
+      "aliases": [
+        "shipinhao",
+        "视频号",
+        "wechat_channels"
+      ],
+      "constraint_summary": "标题 ≤16 · 1–18 图",
+      "content_forms": {
+        "image_text": {
+          "title_limit": 16,
+          "title_required": true,
+          "body_limit": null,
+          "body_limit_kind": "characters",
+          "body_format": "plain",
+          "media_min": 1,
+          "media_max": 18,
+          "media_required": true,
+          "media_ratio": [],
+          "cover_ratio": null,
+          "cover_required": false,
+          "tags_max": null,
+          "notes": [
+            "支持 location / channels_options。"
+          ]
+        },
+        "video": {
+          "title_limit": 16,
+          "title_required": true,
+          "media_min": 1,
+          "media_max": 1,
+          "media_required": true,
+          "media_ratio": [
+            "9:16"
+          ],
+          "notes": [
+            "视频仅交接 CreatorHub。"
+          ]
+        }
+      },
+      "notes": [
+        "CreatorHub 已有发布适配。"
+      ]
+    },
+    {
+      "id": "instagram",
+      "name": "Instagram",
+      "short_name": "Instagram",
+      "dot_tone": "red",
+      "status": "active",
+      "image_text_eligible": true,
+      "content_types": [
+        "image_text",
+        "video"
+      ],
+      "workbench_role": "图文 / 卡片组",
+      "distribution_mode": "creatorhub_auto_publish",
+      "supported_distribution_modes": [
+        "creatorhub_auto_publish",
+        "manual_handoff"
+      ],
+      "creatorhub_auto_publish": true,
+      "creatorhub_draft": false,
+      "creatorhub_collect": true,
+      "creatorhub_monitor": true,
+      "creatorhub_risk_control": true,
+      "creatorhub_metrics": true,
+      "manual_handoff": true,
+      "account_requirement": "creator_login",
+      "aliases": [
+        "instagram",
+        "ig",
+        "ins"
+      ],
+      "constraint_summary": "1–10 项 · 3:4 / 4:5 卡片 · post / reel / story",
+      "content_forms": {
+        "image_text": {
+          "title_limit": null,
+          "title_required": false,
+          "body_limit": null,
+          "body_limit_kind": "characters",
+          "body_format": "plain",
+          "media_min": 1,
+          "media_max": 10,
+          "media_required": true,
+          "media_ratio": [
+            "3:4",
+            "4:5"
+          ],
+          "cover_ratio": "4:5",
+          "cover_required": false,
+          "tags_max": null,
+          "notes": [
+            "单次最多 10 项；支持 post / reel / story。"
+          ]
+        },
+        "video": {
+          "media_min": 1,
+          "media_max": 1,
+          "media_required": true,
+          "media_ratio": [
+            "9:16"
+          ],
+          "cover_required": false,
+          "notes": [
+            "Reels / 视频 / Story；仅交接 CreatorHub。"
+          ]
+        }
+      },
+      "notes": [
+        "CreatorHub 已有发布适配。"
+      ]
+    },
+    {
+      "id": "facebook",
+      "name": "Facebook",
+      "short_name": "Facebook",
+      "dot_tone": "blue",
+      "status": "active",
+      "image_text_eligible": true,
+      "content_types": [
+        "short_post",
+        "image_text",
+        "video"
+      ],
+      "workbench_role": "短帖 / 图文",
+      "distribution_mode": "creatorhub_auto_publish",
+      "supported_distribution_modes": [
+        "creatorhub_auto_publish",
+        "manual_handoff"
+      ],
+      "creatorhub_auto_publish": true,
+      "creatorhub_draft": false,
+      "creatorhub_collect": true,
+      "creatorhub_monitor": true,
+      "creatorhub_risk_control": true,
+      "creatorhub_metrics": true,
+      "manual_handoff": true,
+      "account_requirement": "creator_login",
+      "aliases": [
+        "facebook",
+        "fb"
+      ],
+      "constraint_summary": "标题 / 正文 ≤5000 · 1–20 图",
+      "content_forms": {
+        "short_post": {
+          "title_limit": 5000,
+          "title_required": false,
+          "body_limit": 5000,
+          "body_limit_kind": "characters",
+          "body_format": "plain",
+          "media_min": 0,
+          "media_max": null,
+          "media_required": false,
+          "media_ratio": [],
+          "cover_ratio": null,
+          "cover_required": false,
+          "tags_max": null,
+          "notes": [
+            "目标可为 profile / page / group / story。"
+          ]
+        },
+        "image_text": {
+          "title_limit": 5000,
+          "title_required": false,
+          "body_limit": 5000,
+          "body_limit_kind": "characters",
+          "body_format": "plain",
+          "media_min": 1,
+          "media_max": 20,
+          "media_required": true,
+          "media_ratio": [],
+          "cover_ratio": null,
+          "cover_required": false,
+          "tags_max": null,
+          "notes": [
+            "单次最多 20 图。"
+          ]
+        },
+        "video": {
+          "media_min": 1,
+          "media_max": 1,
+          "media_required": true,
+          "media_ratio": [
+            "16:9",
+            "9:16"
+          ],
+          "cover_required": false,
+          "notes": [
+            "单视频；仅交接 CreatorHub。"
+          ]
+        }
+      },
+      "notes": [
+        "CreatorHub 已有发布适配。"
+      ]
+    },
+    {
+      "id": "juejin",
+      "name": "掘金",
+      "short_name": "掘金",
+      "dot_tone": "blue",
+      "status": "manual_only",
+      "image_text_eligible": true,
+      "content_types": [
+        "article"
+      ],
+      "workbench_role": "技术文章 · 可选",
+      "distribution_mode": "manual_handoff",
+      "supported_distribution_modes": [
+        "manual_handoff"
+      ],
+      "creatorhub_auto_publish": false,
+      "creatorhub_draft": false,
+      "creatorhub_collect": false,
+      "creatorhub_monitor": false,
+      "creatorhub_risk_control": false,
+      "creatorhub_metrics": false,
+      "manual_handoff": true,
+      "account_requirement": "platform_editor_login",
+      "aliases": [
+        "juejin",
+        "掘金"
+      ],
+      "constraint_summary": "标题 ≤100 · 正文 ≤20000 · 摘要 ≥50 · Markdown",
+      "content_forms": {
+        "article": {
+          "title_limit": 100,
+          "title_required": true,
+          "body_limit": 20000,
+          "body_limit_kind": "characters",
+          "body_format": "markdown",
+          "media_min": 0,
+          "media_max": null,
+          "media_required": false,
+          "media_ratio": [],
+          "cover_ratio": null,
+          "cover_required": false,
+          "tags_min": 1,
+          "tags_max": null,
+          "summary_min": 50,
+          "notes": [
+            "Markdown；摘要至少 50 字；需要分类/标签。"
+          ]
+        }
+      },
+      "notes": [
+        "技术内容可选；先人工交接。"
+      ]
+    },
+    {
+      "id": "weibo",
+      "name": "微博",
+      "short_name": "微博",
+      "dot_tone": "red",
+      "status": "planned",
+      "image_text_eligible": true,
+      "content_types": [
+        "short_post",
+        "image_text",
+        "article",
+        "video"
+      ],
+      "workbench_role": "短帖 / 图文 · 规划项",
+      "distribution_mode": "manual_handoff",
+      "supported_distribution_modes": [
+        "manual_handoff"
+      ],
+      "creatorhub_auto_publish": false,
+      "creatorhub_draft": false,
+      "creatorhub_collect": false,
+      "creatorhub_monitor": false,
+      "creatorhub_risk_control": false,
+      "creatorhub_metrics": false,
+      "manual_handoff": true,
+      "account_requirement": "platform_editor_login",
+      "aliases": [
+        "weibo",
+        "微博"
+      ],
+      "constraint_summary": "短帖 140 最佳 · 2–3 个 #话题# · 九宫格",
+      "content_forms": {
+        "short_post": {
+          "title_limit": null,
+          "title_required": false,
+          "body_limit": 140,
+          "body_limit_kind": "characters",
+          "body_format": "plain",
+          "media_min": 0,
+          "media_max": 9,
+          "media_required": false,
+          "media_ratio": [],
+          "cover_ratio": null,
+          "cover_required": false,
+          "tags_max": 3,
+          "notes": [
+            "短帖 140 字观感最佳；2–3 个 #话题#。"
+          ]
+        },
+        "image_text": {
+          "title_limit": null,
+          "title_required": false,
+          "body_limit": 140,
+          "body_limit_kind": "characters",
+          "body_format": "plain",
+          "media_min": 1,
+          "media_max": 9,
+          "media_required": true,
+          "media_ratio": [],
+          "cover_ratio": null,
+          "cover_required": false,
+          "tags_max": 3,
+          "notes": [
+            "九宫格；2–3 个 #话题#。"
+          ]
+        },
+        "article": {
+          "title_limit": null,
+          "title_required": true,
+          "body_limit": null,
+          "body_limit_kind": "characters",
+          "body_format": "markdown",
+          "media_min": 0,
+          "media_max": null,
+          "media_required": false,
+          "media_ratio": [],
+          "cover_ratio": null,
+          "cover_required": false,
+          "tags_max": 3,
+          "notes": [
+            "长微博；规划项。"
+          ]
+        },
+        "video": {
+          "media_min": 1,
+          "media_max": 1,
+          "media_required": true,
+          "media_ratio": [
+            "9:16",
+            "16:9"
+          ],
+          "cover_required": false,
+          "notes": [
+            "视频仅交接，不进入第一版自动发布。"
+          ]
+        }
+      },
+      "notes": [
+        "列为规划项，不进入第一版自动发布。"
+      ]
+    }
+  ]
+}

@@ -472,7 +472,7 @@
     if (!task) return;
     const cat = CATEGORY_META[task.category] || CATEGORY_META.task;
     const targetTab = task.source_tab || cat.tab || "queue";
-    const globalCapableTabs = ["share-download", "accounts", "queue", "media-hub", "feed-collections", "growth-monitor", "risk-control"];
+    const globalCapableTabs = ["share-download", "accounts", "queue", "media-hub", "content-studio", "feed-collections", "growth-monitor", "risk-control"];
     if (task.platform && typeof PLATFORM !== "undefined" && task.platform !== PLATFORM && !globalCapableTabs.includes(targetTab)) {
       if (typeof switchPlatform === "function") switchPlatform(task.platform);
     }

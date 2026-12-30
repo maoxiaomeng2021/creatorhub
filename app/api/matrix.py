@@ -2427,6 +2427,12 @@ class MatrixBatchPublishIn(BaseModel):
     platform_overrides: dict[str, MatrixPublishOverrideIn] = PydanticField(default_factory=dict)
     account_media_overrides: dict[int, list[str]] = PydanticField(default_factory=dict)
     account_cover_overrides: dict[int, str] = PydanticField(default_factory=dict)
+    content_project_id: int | None = None
+    content_variant_id: int | None = None
+    content_version_hash: str = ""
+    body_format: str = "plain"
+    delivery_mode: str = ""
+    content_options: dict[str, Any] = PydanticField(default_factory=dict)
     media_refs: list[str] = PydanticField(default_factory=list, max_length=20)
     cover_ref: str = ""
     # Controls admission, not the published content. Preserve existing retry hashes.

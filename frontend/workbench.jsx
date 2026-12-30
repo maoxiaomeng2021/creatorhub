@@ -13,6 +13,7 @@ import { WorkGrowthMonitor } from "./matrix/growth-monitor";
 import { FeedCollectionsCenter } from "./matrix/feed-collections";
 import { MatrixBatchPublisher } from "./matrix/matrix-publish";
 import { LinkConverterStudio } from "./matrix/link-converter";
+import { ContentStudio } from "./matrix/content-studio";
 import { PF_MAP } from "./matrix/constants";
 
 const $ = id => document.getElementById(id);
@@ -130,6 +131,7 @@ const growthMonitorTarget = $("wb-growth-monitor-root");
 const feedCollectionsTarget = $("wb-feed-collections-root");
 const matrixPublishTarget = $("wb-matrix-publish-root");
 const linkConvertTarget = $("wb-link-convert-root");
+const contentStudioTarget = $("wb-content-studio-root");
 
 // Existing account actions stay authoritative, including platform conditions.
 const accountToolbar = document.createElement("div");
@@ -323,7 +325,7 @@ function PublishPreview({ revision, contextVersion }) {
 const readFailures = new Map();
 const latestReads = new Map();
 let readSerial = 0;
-const prefixes = { overview: ["/api/overview", "/api/stats", "/api/task-queue", "/api/matrix/overview"], "media-hub": ["/api/matrix/media-hub", "/api/transcripts"], accounts: ["/api/accounts", "/api/matrix/accounts", "/api/browser-runtimes", "/api/proxies"],
+const prefixes = { overview: ["/api/overview", "/api/stats", "/api/task-queue", "/api/matrix/overview"], "media-hub": ["/api/matrix/media-hub", "/api/transcripts"], "content-studio": ["/api/content-studio"], accounts: ["/api/accounts", "/api/matrix/accounts", "/api/browser-runtimes", "/api/proxies"],
   monitors: ["/api/monitors", "/api/contents"], comments: ["/api/comment-watches", "/api/comments"], danmaku: ["/api/danmaku"],
   collections: ["/api/collections"], queue: ["/api/task-queue"], publish: ["/api/publish", "/api/matrix/publish-batch"], autocomment: ["/api/comment-rules", "/api/comment-tasks"],
   settings: ["/api/settings", "/api/transcripts/settings", "/api/channels/protocol"], notifications: ["/api/notifications", "/api/webhooks"], "risk-control": ["/api/risk"], hub: ["/api/accounts", "/api/hub", "/api/matrix/hub-analytics"], "growth-monitor": ["/api/growth-watches"], "feed-collections": ["/api/feed-tasks", "/api/feed-works"] };
@@ -510,6 +512,7 @@ function App() {
     {feedCollectionsTarget && createPortal(<FeedCollectionsCenter ctx={ctx} />, feedCollectionsTarget)}
     {matrixPublishTarget && createPortal(<MatrixBatchPublisher ctx={ctx} />, matrixPublishTarget)}
     {linkConvertTarget && createPortal(<LinkConverterStudio ctx={ctx} />, linkConvertTarget)}
+    {contentStudioTarget && createPortal(<ContentStudio ctx={ctx} />, contentStudioTarget)}
     {createPortal(<AgentAssistant page={ctx} pageTarget={agentPageTarget} />, $("agent-root"))}
     {createPortal(<PublishPreview revision={previewVersion} contextVersion={`${ctx.platform}/${accountsVersion}`} />, previewTarget)}
     {rows.map(row => { const slot = row.querySelector("[data-account-menu]");
